@@ -23,11 +23,12 @@ export async function runAgent(
   run: AgentRun,
 ): Promise<AgentResult> {
   const fsTools = createFsTools(projectPath);
+  const model = config.model === "deepseek" ? "deepseek-flash" : config.model;
   const response = query({
     prompt: run.user,
     options: {
       cwd: projectPath,
-      model: config.model,
+      model: model.startsWith("deepseek-") ? `deepseek/${model}` : model,
       env: { ...process.env, DEEPSEEK_API_KEY: config.apiKey || process.env.DEEPSEEK_API_KEY },
       systemPrompt: run.system,
       tools: fsTools.names,
